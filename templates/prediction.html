@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fault Severity Prediction</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      height: 100vh;
+      padding: 20px;
+      color: #000000;
+    }
+
+    .container-split {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      height: 90vh;
+    }
+
+    .left, .right {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0px 0px 10px rgba(255, 255, 255, 0.2);
+      overflow-y: auto;
+    }
+
+    h4 {
+      font-weight: 700;
+      color: #000000;
+      text-align: center;
+    }
+
+    label {
+      font-weight: 600;
+      color: #000000;
+    }
+
+    input.form-control, select.form-control {
+      background-color: rgba(255, 255, 255, 0.85);
+      color: #000000;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .btn-custom {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s ease-in-out;
+      margin-top: 10px;
+    }
+
+    .btn-predict {
+      background: blue;
+    }
+
+    .btn-upload {
+      background: green;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    #result {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: bold;
+      text-align: center;
+      color: white;
+    }
+
+    .pagination-controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    table th, table td {
+      text-align: center;
+      vertical-align: middle;
+    }
+    /* =========================================
+   MOBILE VIEW – ALL DEVICES
+   ========================================= */
+@media (max-width: 768px) {
+
+    body {
+        height: auto;
+        min-height: 100vh;
+        padding: 12px;
+        background-attachment: scroll;
+    }
+
+    /* Stack layout vertically */
+    .container-split {
+        flex-direction: column;
+        height: auto;
+        gap: 15px;
+    }
+
+    .left,
+    .right {
+        width: 100%;
+        max-height: none;
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    h4 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+
+    label {
+        font-size: 0.9rem;
+    }
+
+    input.form-control,
+    select.form-control {
+        font-size: 16px; /* Prevents iOS zoom */
+        padding: 8px 10px;
+    }
+
+    .btn-custom {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .btn-back {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    #result {
+        font-size: 0.9rem;
+        padding: 10px;
+    }
+
+    /* Table handling */
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    table {
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    /* Pagination buttons */
+    .pagination-controls {
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .pagination-controls button {
+        flex: 1;
+        font-size: 0.85rem;
+    }
+}
+/* =========================================
+   SMALL MOBILE DEVICES
+   ========================================= */
+@media (max-width: 360px) {
+
+    h4 {
+        font-size: 1.05rem;
+    }
+
+    input.form-control {
+        font-size: 15px;
+    }
+
+    .btn-custom,
+    .btn-back {
+        font-size: 13px;
+        padding: 9px;
+    }
+
+    table {
+        font-size: 0.75rem;
+    }
+}
+/* =========================================
+   LARGE PHONES & PHABLETS
+   ========================================= */
+@media (min-width: 480px) and (max-width: 768px) {
+
+    h4 {
+        font-size: 1.35rem;
+    }
+
+    .left,
+    .right {
+        padding: 20px;
+    }
+
+    table {
+        font-size: 0.85rem;
+    }
+}
+
+  </style>
+</head>
+<body>
+  <!-- Navigation / Header -->
+  <nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container-fluid">
+        <span class="navbar-brand">Prediction Page</span>
+        <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-sm btn-home">⬅ Back to Home</a>
+    </div>
+</nav>
+<div class="container-split">
+  <!-- Left Section -->
+  <div class="left">
+    <h4>Manual Fault Severity Prediction</h4>
+    <form id="prediction-form">
+      <label for="id">ID:</label>
+      <input type="number" id="id" class="form-control" required>
+
+      <label for="location">Location:</label>
+      <input type="number" id="location" class="form-control" required>
+
+      <label for="event-type">Event Type:</label>
+      <input type="number" id="event-type" class="form-control" required>
+
+      <label for="log-feature">Log Feature:</label>
+      <input type="number" id="log-feature" class="form-control" required>
+
+      <label for="volume">Volume:</label>
+      <input type="number" id="volume" class="form-control" required>
+
+      <label for="resource-type">Resource Type:</label>
+      <input type="number" id="resource-type" class="form-control" required>
+
+      <label for="severity-type">Severity Type:</label>
+      <input type="number" id="severity-type" class="form-control" required>
+
+      <button type="submit" class="btn-custom btn-predict">Predict</button>
+      <button type="button" class="btn-back" onclick="goBack()">⬅ Back to Home</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <!-- Right Section -->
+  <div class="right">
+    <h4>Upload CSV for Batch Prediction</h4>
+    <form id="upload-form">
+      <label for="file">Choose CSV File:</label>
+      <input type="file" name="file" id="file" class="form-control" accept=".csv" required>
+      <button type="button" class="btn-custom btn-upload" onclick="previewCSV()">Preview</button>
+    </form>
+
+    <div id="csv-preview" class="table-responsive mt-3"></div>
+    <div class="pagination-controls">
+      <button class="btn btn-secondary" onclick="changePage(-1)">Previous</button>
+      <button class="btn btn-secondary" onclick="changePage(1)">Next</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let dataset = [];
+  let currentPage = 0;
+  const rowsPerPage = 5;
+  let csvRows = [];
+
+  async function loadDataset() {
+    try {
+      const response = await fetch("/static/telstra_network_fault_severity_final.json");
+      dataset = await response.json();
+    } catch (error) {
+      console.error("Error Loading Dataset:", error);
+    }
+  }
+
+  window.onload = loadDataset;
+
+  document.getElementById("prediction-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    if (dataset.length === 0) {
+      alert("Dataset is still loading, please wait.");
+      return;
+    }
+
+    const inputValues = {
+      id: Number(document.getElementById("id").value),
+      location: Number(document.getElementById("location").value),
+      event_type: Number(document.getElementById("event-type").value),
+      log_feature: Number(document.getElementById("log-feature").value),
+      volume: Number(document.getElementById("volume").value),
+      resource_type: Number(document.getElementById("resource-type").value),
+      severity_type: Number(document.getElementById("severity-type").value)
+    };
+
+    const suggestionMap = {
+      0: "No immediate action needed. Monitor system and continue normal operations.",
+      1: "Moderate issue detected. Investigate logs, reconfigure services, and check for recent changes.",
+      2: "Critical fault detected. Isolate affected node, reroute traffic, and escalate immediately."
+    };
+
+    const match = dataset.find(entry =>
+      entry.id === inputValues.id &&
+      entry.location === inputValues.location &&
+      entry.event_type === inputValues.event_type &&
+      entry.log_feature === inputValues.log_feature &&
+      entry.volume === inputValues.volume &&
+      entry.resource_type === inputValues.resource_type &&
+      entry.severity_type === inputValues.severity_type
+    );
+
+    const resultBox = document.getElementById("result");
+
+    if (match) {
+      const severity = match.fault_severity;
+      resultBox.innerHTML = `
+        ✅Found!<br>
+        <strong>Predicted Severity:</strong> ${severity}<br>
+        <strong>Suggestion:</strong> ${suggestionMap[severity]}
+      `;
+      resultBox.style.backgroundColor = ["green", "orange", "red"][severity];
+    } else {
+      resultBox.innerText = "❌ No Match Found. Please check your input values!";
+      resultBox.style.backgroundColor = "gray";
+    }
+  });
+
+  function goBack() {
+    window.location.href = "home.html";
+  }
+
+  function previewCSV() {
+    const fileInput = document.getElementById("file");
+    if (!fileInput.files.length) {
+      alert("Please select a CSV file.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const text = e.target.result;
+      csvRows = text.trim().split("\n").map(row => row.split(","));
+      currentPage = 0;
+      renderTable();
+    };
+    reader.readAsText(fileInput.files[0]);
+  }
+
+  function renderTable() {
+    const previewContainer = document.getElementById("csv-preview");
+    previewContainer.innerHTML = "";
+
+    if (csvRows.length === 0) return;
+
+    const start = currentPage * rowsPerPage + 1;
+    const end = Math.min(start + rowsPerPage - 1, csvRows.length - 1);
+    const table = document.createElement("table");
+    table.className = "table table-bordered table-striped table-sm";
+
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    csvRows[0].forEach(header => {
+      const th = document.createElement("th");
+      th.textContent = header.trim();
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    for (let i = start; i <= end; i++) {
+      const row = document.createElement("tr");
+      csvRows[i].forEach(cell => {
+        const td = document.createElement("td");
+        td.textContent = cell.trim();
+        row.appendChild(td);
+      });
+      tbody.appendChild(row);
+    }
+
+    table.appendChild(tbody);
+    previewContainer.appendChild(table);
+  }
+
+  function changePage(offset) {
+    const maxPage = Math.ceil((csvRows.length - 1) / rowsPerPage) - 1;
+    currentPage = Math.min(Math.max(0, currentPage + offset), maxPage);
+    renderTable();
+  }
+</script>
+</body>
+</html>

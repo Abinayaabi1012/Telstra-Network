@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload CSV for Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 30px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result {
+            margin-top: 40px;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        /* =========================================
+   GLOBAL RESPONSIVE FIXES
+   ========================================= */
+body {
+    padding: 20px;
+}
+
+/* Prevent iOS zoom on input */
+input[type="file"],
+select,
+button {
+    font-size: 16px;
+}
+
+/* =========================================
+   TABLE RESPONSIVENESS
+   ========================================= */
+#table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    min-width: 600px;
+    white-space: nowrap;
+}
+
+/* Pagination buttons */
+.result .btn {
+    min-width: 110px;
+}
+
+/* =========================================
+   IMAGES (CONFUSION MATRIX & CHARTS)
+   ========================================= */
+.result img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 15px auto;
+}
+
+/* =========================================
+   MOBILE VIEW (≤ 768px)
+   ========================================= */
+@media (max-width: 768px) {
+
+    body {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 1.4rem;
+    }
+
+    h3, h4, h5 {
+        font-size: 1.1rem;
+    }
+
+    .navbar .navbar-brand {
+        font-size: 1rem;
+    }
+
+    .btn-home {
+        font-size: 0.8rem;
+        padding: 6px 10px;
+    }
+
+    .card {
+        padding: 16px !important;
+    }
+
+    label {
+        font-size: 0.9rem;
+    }
+
+    button.btn {
+        font-size: 0.9rem;
+        padding: 10px;
+    }
+
+    /* Stack pagination buttons */
+    .result .d-flex {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .result .btn {
+        width: 100%;
+    }
+
+    /* Classification report table */
+    .table {
+        font-size: 0.8rem;
+    }
+
+    pre {
+        font-size: 0.75rem;
+    }
+}
+
+/* =========================================
+   SMALL DEVICES (≤ 360px)
+   ========================================= */
+@media (max-width: 360px) {
+
+    h1 {
+        font-size: 1.25rem;
+    }
+
+    table {
+        font-size: 0.75rem;
+    }
+
+    button.btn {
+        font-size: 0.85rem;
+    }
+}
+
+    </style>
+</head>
+<body class="container">
+
+    <!-- Navigation / Header -->
+  <nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container-fluid">
+        <span class="navbar-brand">Upload Page</span>
+        <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-sm btn-home">⬅ Back to Home</a>
+    </div>
+    </nav>
+    <h1 class="mb-4 text-center">Upload CSV for Model Prediction</h1>
+
+    <form action="/predict" method="post" enctype="multipart/form-data" class="card p-4 shadow-sm">
+        <div class="mb-3">
+            <label class="form-label">Choose File</label>
+            <input type="file" name="dataset" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Select Model</label>
+            <select name="model" class="form-select" required>
+                <option value="random_forest">Random Forest Classifier</option>
+                <option value="catboost">CatBoost Classifier</option>
+                <option value="xgboost">XGBoost Classifier</option>
+                <option value="lightgbm">LightGBM Classifier</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Predict</button>
+    </form>
+
+    {% if error %}
+        <div class="alert alert-danger mt-4">{{ error }}</div>
+    {% endif %}
+
+    {% if table_data %}
+        <div class="result">
+            <h3 class="mt-5">Dataset with Predictions</h3>
+            <div id="table-container"></div>
+            <div class="d-flex justify-content-end mt-3">
+                <button onclick="prevPage()" class="btn btn-outline-secondary me-2">Previous</button>
+                <button onclick="nextPage()" class="btn btn-outline-secondary">Next</button>
+            </div>
+        </div>
+
+        <script>
+            const data = JSON.parse('{{ table_data | tojson | safe }}');
+            const pageSize = 10;
+            let currentPage = 1;
+
+            function renderTable() {
+                const start = (currentPage - 1) * pageSize;
+                const end = start + pageSize;
+                const pageData = data.slice(start, end);
+
+                let tableHTML = '<table class="table table-bordered mt-3"><thead class="table-light"><tr>';
+                Object.keys(pageData[0]).forEach(col => {
+                    tableHTML += `<th>${col}</th>`;
+                });
+                tableHTML += '</tr></thead><tbody>';
+
+                pageData.forEach(row => {
+                    tableHTML += '<tr>';
+                    Object.values(row).forEach(val => {
+                        tableHTML += `<td>${val}</td>`;
+                    });
+                    tableHTML += '</tr>';
+                });
+
+                tableHTML += '</tbody></table>';
+                document.getElementById('table-container').innerHTML = tableHTML;
+            }
+
+            function nextPage() {
+                if ((currentPage * pageSize) < data.length) {
+                    currentPage++;
+                    renderTable();
+                }
+            }
+
+            function prevPage() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTable();
+                }
+            }
+            renderTable();
+        </script>
+    {% endif %}
+
+    {% if accuracy %}
+        <div class="alert alert-info result">
+            <h5>Accuracy:</h5>
+            <p>{{ accuracy * 100 }}%</p>
+        </div>
+    {% endif %}
+
+    {% if report %}
+        <div class="result">
+            <h4>Classification Report</h4>
+            <table class="table table-striped table-bordered mt-3">
+                <thead class="table-light">
+                    <tr>
+                        <th>Label</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1-score</th>
+                        <th>Support</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for label, metrics in report.items() %}
+                        {% if label != 'accuracy' %}
+                            <tr>
+                                <td>{{ label }}</td>
+                                <td>{{ '%.2f' % (metrics.precision if metrics.precision is defined else metrics['precision']) }}</td>
+                                <td>{{ '%.2f' % (metrics.recall if metrics.recall is defined else metrics['recall']) }}</td>
+                                <td>{{ '%.2f' % (metrics['f1-score'] if 'f1-score' in metrics else metrics.f1_score) }}</td>
+                                <td>{{ metrics.support if metrics.support is defined else metrics['support'] }}</td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                    {% if report.accuracy is defined %}
+                        <tr>
+                            <td><strong>Accuracy</strong></td>
+                            <td colspan="4">{{ '%.2f' % report.accuracy }}</td>
+                        </tr>
+                    {% elif 'accuracy' in report %}
+                        <tr>
+                            <td><strong>Accuracy</strong></td>
+                            <td colspan="4">{{ '%.2f' % report['accuracy'] }}</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+
+            <details class="mt-3">
+                <summary class="fw-semibold">View Raw JSON Report</summary>
+                <pre>{{ report | tojson(indent=4) }}</pre>
+            </details>
+        </div>
+    {% endif %}
+
+    {% if confusion_image %}
+        <div class="result">
+            <h4>Confusion Matrix</h4>
+            <img src="{{ url_for('static', filename=confusion_image) }}" alt="Confusion Matrix">
+        </div>
+    {% endif %}
+
+    {% if severity_image %}
+        <div class="result">
+            <h4>Severity Classification Chart</h4>
+            <img src="{{ url_for('static', filename=severity_image) }}" alt="Severity Classification">
+        </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

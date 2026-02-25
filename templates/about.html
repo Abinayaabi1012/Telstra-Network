@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>About - Network Fault Severity Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .about-section {
+            padding: 40px 0;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .about-card {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .btn-home {
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .btn-home:hover {
+            transform: scale(1.05);
+        }
+
+        footer {
+            margin-top: 60px;
+            padding: 20px 0;
+            text-align: center;
+            background-color: #dee2e6;
+            font-size: 0.95rem;
+        }
+        /* =================================
+   MOBILE VIEW – ALL DEVICES
+   ================================= */
+@media (max-width: 768px) {
+
+    .navbar-brand {
+        font-size: 1.1rem;
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    .navbar .btn-home {
+        font-size: 0.8rem;
+        padding: 6px 10px;
+        margin-top: 8px;
+    }
+
+    .about-section {
+        padding: 25px 10px;
+    }
+
+    .about-card {
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+    }
+
+    .about-card p,
+    .about-card ul {
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .about-card ul {
+        padding-left: 18px;
+    }
+
+    footer {
+        font-size: 0.85rem;
+        padding: 15px 10px;
+        margin-top: 40px;
+    }
+}
+/* =================================
+   SMALL MOBILE DEVICES
+   ================================= */
+@media (max-width: 360px) {
+
+    .navbar-brand {
+        font-size: 1rem;
+    }
+
+    .section-title {
+        font-size: 1.35rem;
+    }
+
+    .about-card {
+        padding: 16px;
+    }
+
+    .about-card p,
+    .about-card ul {
+        font-size: 0.9rem;
+    }
+
+    footer {
+        font-size: 0.8rem;
+    }
+}
+/* =================================
+   LARGE PHONES & PHABLETS
+   ================================= */
+@media (min-width: 480px) and (max-width: 768px) {
+
+    .about-card {
+        padding: 26px;
+    }
+
+    .section-title {
+        font-size: 1.7rem;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand">Network Fault Severity Detection through Logdata Analysis</span>
+            <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-sm btn-home">⬅ Back to Home</a>
+        </div>
+    </nav>
+
+    <!-- About Content -->
+    <div class="container about-section">
+        <div class="about-card">
+            <h2 class="section-title text-center">About This Project</h2>
+            <p>
+                The <strong>Network Fault Severity Detection through Logdata Analysis</strong> is a machine learning web application designed to help telecom operators predict the severity of network faults. This predictive insight can assist engineers in prioritizing issues, improving response times, and optimizing maintenance efforts.
+            </p>
+            <p>
+                The project utilizes multiple classification algorithms including <strong>Random Forest</strong>, <strong>CatBoost</strong>, <strong>XGBoost</strong>, and <strong>LightGBM</strong> to deliver accurate predictions based on event, log, location, and resource data.
+            </p>
+            <p>
+                Users can upload CSV files containing network fault data, select the model of their choice, and receive severity predictions along with visual evaluation metrics such as:
+                <ul>
+                    <li>Confusion Matrix</li>
+                    <li>Severity Distribution</li>
+                    <li>Accuracy, Precision, Recall, and F1-Score</li>
+                </ul>
+            </p>
+            <p>
+                This application was built using <strong>Flask</strong> for the backend, <strong>Bootstrap 5</strong> for the UI, and <strong>scikit-learn</strong> and <strong>CatBoost</strong> for modeling.
+            </p>
+            <p>
+                Whether you're a telecom data analyst, ML engineer, or student, this project demonstrates a real-world ML pipeline from training to deployment.
+            </p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2025 Network Fault Severity Prediction using Logdata Analysis | Built with ❤️ using Flask & ML
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
